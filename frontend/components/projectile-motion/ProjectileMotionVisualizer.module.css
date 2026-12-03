@@ -108,3 +108,43 @@
   .playButton { min-width: 64px; padding-inline: 9px; }
   .timeValue { font-size: 10px; }
 }
+
+ 
+/* Quick experiment presets */
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 1rem 0;
+}
+
+.presetsLabel {
+  margin-right: 0.25rem;
+  color: #9aacc2;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.presetButton {
+  padding: 0.55rem 0.8rem;
+  border: 1px solid #38516c;
+  border-radius: 999px;
+  background: #142338;
+  color: #e2edf8;
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.presetButton:hover {
+  border-color: #52d8cf;
+  background: #203951;
+}
+
+.presetButton:focus-visible {
+  outline: 2px solid #52d8cf;
+  outline-offset: 3px;
+}
