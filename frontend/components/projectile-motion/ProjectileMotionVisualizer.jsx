@@ -64,13 +64,29 @@ export default function ProjectileMotionVisualizer({
   className = "",
 }) {
   const controlled = config != null && typeof onConfigChange === "function";
-  const [localConfig, setLocalConfig] = useState(() => ({
+  const incomingSettings = {
     ...DEFAULT_PROJECTILE_CONFIG,
     ...(config || {}),
+  };
+  const incomingSignature = [
+    incomingSettings.initial_velocity,
+    incomingSettings.angle_degrees,
+    incomingSettings.gravity,
+  ].map(String).join("|");
+  const [localConfig, setLocalConfig] = useState(incomingSettings);
+  const [lastIncoming, setLastIncoming] = useState(() => ({
+    signature: incomingSignature,
+    controlled,
   }));
-  const [currentTime, setCurrentTime] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const timeRef = useRef(0);
+
+  if (
+    lastIncoming.signature !== incomingSignature ||
+    lastIncoming.controlled !== controlled
+  ) {
+    setLastIncoming({ signature: incomingSignature, controlled });
+    if (!controlled) setLocalConfig(incomingSettings);
+  }
+
   const uid = useId().replace(/:/g, "");
   const titleId = "projectile-title-" + uid;
   const descriptionId = "projectile-description-" + uid;
@@ -82,44 +98,36 @@ export default function ProjectileMotionVisualizer({
     ...DEFAULT_PROJECTILE_CONFIG,
     ...(controlled ? config : localConfig),
   };
-  const motion = calculateProjectileMotion(settings);
-  const results = motion.valid ? motion.results : null;
-  const flightTime = results ? results.flight_time : 0;
-  const sample = results
-    ? sampleProjectileMotion(results, currentTime)
-    : { time: 0, x: 0, y: 0, vx: 0, vy: 0 };
-
-  const setTime = (nextTime) => {
-    timeRef.current = nextTime;
-    setCurrentTime(nextTime);
-  };
-
-  useEffect(() => {
-    if (config && !controlled) {
-      setLocalConfig({ ...DEFAULT_PROJECTILE_CONFIG, ...config });
-    }
-  }, [
-    config?.initial_velocity,
-    config?.angle_degrees,
-    config?.gravity,
-    controlled,
-  ]);
-
-  useEffect(() => {
-    setPlaying(false);
-    const safeTime = results ? Math.min(timeRef.current, results.flight_time) : 0;
-    setTime(safeTime);
-  }, [
+  const settingsSignature = [
     settings.initial_velocity,
     settings.angle_degrees,
     settings.gravity,
-  ]);
+  ].map(String).join("|");
+  const motion = calculateProjectileMotion(settings);
+  const results = motion.valid ? motion.results : null;
+  const flightTime = results ? results.flight_time : 0;
+  const [playbackState, setPlaybackState] = useState(() => ({
+    signature: settingsSignature,
+    time: 0,
+    playing: false,
+  }));
+  const playbackMatches = playbackState.signature === settingsSignature;
+  const currentTime = playbackMatches
+    ? Math.min(playbackState.time, flightTime)
+    : 0;
+  const playing = playbackMatches && playbackState.playing && Boolean(results);
+  const sample = results
+    ? sampleProjectileMotion(results, currentTime)
+    : { time: 0, x: 0, y: 0, vx: 0, vy: 0 };
+  const timeRef = useRef(0);
+
+  const setTime = (nextTime, signature = settingsSignature, shouldPlay = false) => {
+    timeRef.current = nextTime;
+    setPlaybackState({ signature, time: nextTime, playing: shouldPlay });
+  };
 
   useEffect(() => {
-    if (!playing || !motion.valid || flightTime <= 0) {
-      if (playing && (!motion.valid || flightTime <= 0)) setPlaying(false);
-      return undefined;
-    }
+    if (!playing || !motion.valid || flightTime <= 0) return undefined;
 
     let previousTimestamp = 0;
     let animationFrame = 0;
@@ -128,39 +136,47 @@ export default function ProjectileMotionVisualizer({
       const delta = (timestamp - previousTimestamp) / 1000;
       previousTimestamp = timestamp;
       const nextTime = Math.min(timeRef.current + delta, flightTime);
-      setTime(nextTime);
-      if (nextTime >= flightTime) {
-        setPlaying(false);
-        return;
-      }
+      timeRef.current = nextTime;
+      const stillPlaying = nextTime < flightTime;
+      setPlaybackState({
+        signature: settingsSignature,
+        time: nextTime,
+        playing: stillPlaying,
+      });
+
+      if (!stillPlaying) return;
       animationFrame = window.requestAnimationFrame(advance);
     };
 
     animationFrame = window.requestAnimationFrame(advance);
     return () => window.cancelAnimationFrame(animationFrame);
-  }, [playing, motion.valid, flightTime]);
+  }, [playing, motion.valid, flightTime, settingsSignature]);
 
   const updateSetting = (field, rawValue) => {
     const nextConfig = {
       ...settings,
       [field]: rawValue === "" ? Number.NaN : Number(rawValue),
     };
-    setPlaying(false);
+    const nextSignature = [
+      nextConfig.initial_velocity,
+      nextConfig.angle_degrees,
+      nextConfig.gravity,
+    ].map(String).join("|");
+
+    setTime(0, nextSignature, false);
     if (!controlled) setLocalConfig(nextConfig);
     if (typeof onConfigChange === "function") onConfigChange(nextConfig);
   };
 
   const updateTime = (value) => {
-    setPlaying(false);
     setTime(Number(value));
   };
 
   const startOrReplay = () => {
     if (!results || flightTime <= 0) return;
-    if (timeRef.current >= flightTime) setTime(0);
-    setPlaying(true);
+    const startTime = currentTime >= flightTime ? 0 : currentTime;
+    setTime(startTime, settingsSignature, true);
   };
-
   const maxX = results
     ? Math.max(results.horizontal_range * 1.14, results.maximum_height * 0.32, 1)
     : 1;
@@ -323,7 +339,7 @@ export default function ProjectileMotionVisualizer({
             className={styles.playButton}
             type="button"
             disabled={!canPlay}
-            onClick={() => (playing ? setPlaying(false) : startOrReplay())}
+            onClick={() => (playing ? setTime(currentTime) : startOrReplay())}
           >
             {playing ? "Pause" : currentTime >= flightTime && flightTime > 0 ? "Replay" : "Play"}
           </button>
