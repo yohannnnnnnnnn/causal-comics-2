@@ -17,6 +17,30 @@ const PLOT_WIDTH = 820;
 const PLOT_HEIGHT = 278;
 const BASELINE = 336;
 
+const EXPERIMENT_PRESETS = [
+  {
+    id: "maximum-range",
+    label: "Maximum range (45 deg)",
+    config: { initial_velocity: 20, angle_degrees: 45, gravity: 9.81 },
+  },
+  {
+    id: "low-arc",
+    label: "Low arc (20 deg)",
+    config: { initial_velocity: 20, angle_degrees: 20, gravity: 9.81 },
+  },
+  {
+    id: "high-arc",
+    label: "High arc (70 deg)",
+    config: { initial_velocity: 20, angle_degrees: 70, gravity: 9.81 },
+  },
+  {
+    id: "moon-gravity",
+    label: "Moon gravity",
+    config: { initial_velocity: 20, angle_degrees: 45, gravity: 1.62 },
+  },
+];
+
+
 function format(value, places = 2) {
   return Number.isFinite(value) ? value.toFixed(places) : "—";
 }
@@ -168,6 +192,19 @@ export default function ProjectileMotionVisualizer({
     if (typeof onConfigChange === "function") onConfigChange(nextConfig);
   };
 
+  const applyPreset = (presetConfig) => {
+    const nextConfig = { ...presetConfig };
+    const nextSignature = [
+      nextConfig.initial_velocity,
+      nextConfig.angle_degrees,
+      nextConfig.gravity,
+    ].map(String).join("|");
+
+    setTime(0, nextSignature, false);
+    if (!controlled) setLocalConfig(nextConfig);
+    if (typeof onConfigChange === "function") onConfigChange(nextConfig);
+  };
+
   const updateTime = (value) => {
     setTime(Number(value));
   };
@@ -214,6 +251,21 @@ export default function ProjectileMotionVisualizer({
         </div>
         <span className={styles.assumption}>Ideal motion · no air resistance</span>
       </header>
+
+      <div className={styles.presets} aria-label="Projectile experiment presets">
+        <span className={styles.presetsLabel}>QUICK EXPERIMENTS</span>
+        {EXPERIMENT_PRESETS.map((preset) => (
+          <button
+            className={styles.presetButton}
+            key={preset.id}
+            type="button"
+            onClick={() => applyPreset(preset.config)}
+            title={"Run the " + preset.label + " experiment"}
+          >
+            {preset.label}
+          </button>
+        ))}
+      </div>
 
       <div className={styles.chartPanel}>
         <div className={styles.chartTopline}>
