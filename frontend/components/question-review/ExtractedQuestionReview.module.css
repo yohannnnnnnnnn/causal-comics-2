@@ -1,0 +1,308 @@
+.card {
+  --review-bg: var(--surface, #171915);
+  --review-raised: var(--surface-raised, #1d201b);
+  --review-soft: var(--surface-soft, #22251f);
+  --review-ink: var(--foreground, #f1f1e9);
+  --review-muted: var(--muted, #92968a);
+  --review-accent: var(--accent, #c7f36b);
+  --review-border: var(--border, rgba(255, 255, 255, 0.075));
+  --review-danger: var(--danger, #ff817b);
+
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: min(100%, 760px);
+  padding: clamp(18px, 3vw, 28px);
+  color: var(--review-ink);
+  background:
+    radial-gradient(ellipse at 88% 0%, rgba(199, 243, 107, 0.07), transparent 20rem),
+    var(--review-bg);
+  border: 1px solid var(--review-border);
+  border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.2);
+}
+
+.header,
+.footer,
+.editorHeading,
+.confidenceTopline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.header {
+  align-items: flex-start;
+}
+
+.heading {
+  min-width: 0;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--review-accent);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.heading h2 {
+  margin: 0;
+  font-size: clamp(21px, 3vw, 28px);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+
+.heading p {
+  margin: 8px 0 0;
+  color: var(--review-muted);
+  font-size: 13px;
+}
+
+.domainWrap {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.domainCaption {
+  color: var(--review-muted);
+  font-size: 10px;
+}
+
+.domain {
+  padding: 6px 10px;
+  border: 1px solid var(--review-border);
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.domain-physics { color: #a7d5ff; background: rgba(76, 151, 225, 0.12); }
+.domain-mathematics { color: #d1bdff; background: rgba(145, 108, 218, 0.13); }
+.domain-coding { color: #8ce2c1; background: rgba(61, 173, 129, 0.12); }
+.domain-unknown { color: #c5c9bd; background: rgba(151, 158, 139, 0.12); }
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 13px;
+  border: 1px solid var(--review-border);
+  border-radius: 11px;
+  color: #d8ddcf;
+  background: rgba(255, 255, 255, 0.025);
+  font-size: 12px;
+}
+
+.notice-review { border-color: rgba(199, 243, 107, 0.2); background: rgba(199, 243, 107, 0.045); }
+.notice-empty { color: #f1d7a2; border-color: rgba(241, 202, 125, 0.2); background: rgba(241, 202, 125, 0.055); }
+.notice-error { color: #ffd2ce; border-color: rgba(255, 129, 123, 0.25); background: rgba(255, 129, 123, 0.075); }
+
+.noticeIcon {
+  display: grid;
+  flex: 0 0 19px;
+  width: 19px;
+  height: 19px;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.confidence,
+.warnings {
+  padding: 12px 14px;
+  background: var(--review-raised);
+  border: 1px solid var(--review-border);
+  border-radius: 12px;
+}
+
+.confidenceTopline {
+  color: var(--review-muted);
+  font-size: 11px;
+}
+
+.confidenceTopline strong {
+  color: var(--review-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.confidenceTrack {
+  height: 6px;
+  margin-top: 9px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+}
+
+.confidenceTrack span {
+  display: block;
+  height: 100%;
+  background: var(--review-accent);
+  border-radius: inherit;
+  transition: width 150ms ease;
+}
+
+.confidenceLow .confidenceTrack span { background: #f1bd6f; }
+
+.confidence p {
+  margin: 8px 0 0;
+  color: #f1d7a2;
+  font-size: 11px;
+}
+
+.warnings h3 {
+  margin: 0 0 6px;
+  color: #f1d7a2;
+  font-size: 11px;
+}
+
+.warnings ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 17px;
+  color: #d6c6a3;
+  font-size: 11px;
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.editorHeading {
+  color: var(--review-ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.editorHeading span {
+  color: var(--review-muted);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.restoreButton {
+  padding: 0;
+  color: var(--review-accent);
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.restoreButton:hover {
+  text-decoration: underline;
+}
+
+.restoreButton:focus-visible {
+  border-radius: 3px;
+  outline: 2px solid var(--review-accent);
+  outline-offset: 3px;
+}
+
+.editor textarea {
+  width: 100%;
+  min-height: 148px;
+  padding: 14px;
+  resize: vertical;
+  color: var(--review-ink);
+  background: var(--review-raised);
+  border: 1px solid var(--review-border);
+  border-radius: 12px;
+  outline: none;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.65;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.editor textarea::placeholder {
+  color: #767c6f;
+}
+
+.editor textarea:focus-visible {
+  border-color: rgba(199, 243, 107, 0.65);
+  box-shadow: 0 0 0 3px rgba(199, 243, 107, 0.12);
+}
+
+.editorFooter {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--review-muted);
+  font-size: 10px;
+}
+
+.footer {
+  padding-top: 3px;
+}
+
+.footerHint {
+  color: var(--review-muted);
+  font-size: 11px;
+}
+
+.continueButton {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  min-height: 42px;
+  padding: 0 15px;
+  color: #171915;
+  background: var(--review-accent);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 800;
+  transition: transform 120ms ease, background 120ms ease, opacity 120ms ease;
+}
+
+.continueButton:hover:not(:disabled) {
+  background: #d7fa94;
+  transform: translateY(-1px);
+}
+
+.continueButton:focus-visible {
+  outline: 3px solid rgba(199, 243, 107, 0.42);
+  outline-offset: 3px;
+}
+
+.continueButton:disabled {
+  color: #73776d;
+  background: #30332c;
+  cursor: not-allowed;
+}
+
+@media (max-width: 540px) {
+  .header {
+    flex-direction: column;
+  }
+
+  .domainWrap {
+    align-items: flex-start;
+  }
+
+  .footer,
+  .editorFooter {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .continueButton {
+    width: 100%;
+  }
+}
