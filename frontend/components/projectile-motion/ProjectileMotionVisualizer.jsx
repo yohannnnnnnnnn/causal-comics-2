@@ -98,6 +98,12 @@ export default function ProjectileMotionVisualizer({
     incomingSettings.gravity,
   ].map(String).join("|");
   const [localConfig, setLocalConfig] = useState(incomingSettings);
+  const [comparisonEnabled, setComparisonEnabled] = useState(false);
+  const [comparisonConfig, setComparisonConfig] = useState({
+    initial_velocity: 20,
+    angle_degrees: 70,
+    gravity: 9.81,
+  });
   const [lastIncoming, setLastIncoming] = useState(() => ({
     signature: incomingSignature,
     controlled,
@@ -129,6 +135,10 @@ export default function ProjectileMotionVisualizer({
   ].map(String).join("|");
   const motion = calculateProjectileMotion(settings);
   const results = motion.valid ? motion.results : null;
+  const comparisonMotion = calculateProjectileMotion(comparisonConfig);
+  const comparisonResults = comparisonMotion.valid
+    ? comparisonMotion.results
+    : null;
   const flightTime = results ? results.flight_time : 0;
   const [playbackState, setPlaybackState] = useState(() => ({
     signature: settingsSignature,
@@ -205,6 +215,13 @@ export default function ProjectileMotionVisualizer({
     if (typeof onConfigChange === "function") onConfigChange(nextConfig);
   };
 
+  const updateComparisonSetting = (field, rawValue) => {
+    setComparisonConfig((current) => ({
+      ...current,
+      [field]: rawValue === "" ? Number.NaN : Number(rawValue),
+    }));
+  };
+
   const updateTime = (value) => {
     setTime(Number(value));
   };
@@ -214,18 +231,33 @@ export default function ProjectileMotionVisualizer({
     const startTime = currentTime >= flightTime ? 0 : currentTime;
     setTime(startTime, settingsSignature, true);
   };
-  const maxX = results
-    ? Math.max(results.horizontal_range * 1.14, results.maximum_height * 0.32, 1)
-    : 1;
-  const maxY = results
-    ? Math.max(results.maximum_height * 1.18, results.horizontal_range * 0.11, 1)
-    : 1;
+  const visibleResults = [
+    results,
+    comparisonEnabled ? comparisonResults : null,
+  ].filter(Boolean);
+
+  const maxX = Math.max(
+    1,
+    ...visibleResults.map((item) =>
+      Math.max(item.horizontal_range * 1.14, item.maximum_height * 0.32, 1)
+    )
+  );
+  const maxY = Math.max(
+    1,
+    ...visibleResults.map((item) =>
+      Math.max(item.maximum_height * 1.18, item.horizontal_range * 0.11, 1)
+    )
+  );
   const scale = Math.min(PLOT_WIDTH / maxX, PLOT_HEIGHT / maxY);
   const axisX = LEFT + maxX * scale;
   const axisY = BASELINE - maxY * scale;
   const xTicks = getNiceTicks(maxX);
   const yTicks = getNiceTicks(maxY);
   const path = trajectoryPath(results, scale);
+  const comparisonPath =
+    comparisonEnabled && comparisonResults
+      ? trajectoryPath(comparisonResults, scale)
+      : null;
   const ballX = LEFT + sample.x * scale;
   const ballY = BASELINE - sample.y * scale;
   const apexX = results ? LEFT + results.horizontal_range * scale / 2 : LEFT;
@@ -237,6 +269,27 @@ export default function ProjectileMotionVisualizer({
   const velocityEndY = ballY - sample.vy * vectorScale;
   const canPlay = Boolean(results && flightTime > 0);
   const timeStep = flightTime > 0 ? Math.max(flightTime / 200, 0.001) : 0.001;
+
+  const comparisonRows = [
+    {
+      label: "Maximum height",
+      primary: results?.maximum_height,
+      comparison: comparisonResults?.maximum_height,
+      unit: "m",
+    },
+    {
+      label: "Flight time",
+      primary: results?.flight_time,
+      comparison: comparisonResults?.flight_time,
+      unit: "s",
+    },
+    {
+      label: "Horizontal range",
+      primary: results?.horizontal_range,
+      comparison: comparisonResults?.horizontal_range,
+      unit: "m",
+    },
+  ];
 
   return (
     <section
@@ -329,6 +382,9 @@ export default function ProjectileMotionVisualizer({
             Height (m)
           </text>
 
+          {comparisonPath && (
+            <path className={styles.comparisonTrajectory} d={comparisonPath} />
+          )}
           <path className={styles.trajectoryGlow} d={path} />
           <path className={styles.trajectory} d={path} />
 
@@ -384,6 +440,9 @@ export default function ProjectileMotionVisualizer({
           <span><i className={styles.legendPath} />Trajectory</span>
           <span><i className={styles.legendBall} />Projectile</span>
           <span><i className={styles.legendVector} />Velocity vectors (scaled)</span>
+          {comparisonEnabled && (
+            <span><i className={styles.legendComparison} />Comparison launch</span>
+          )}
         </div>
 
         <div className={styles.playback}>
@@ -484,6 +543,123 @@ export default function ProjectileMotionVisualizer({
           </div>
         </div>
       </div>
+
+      <section
+        className={styles.comparisonPanel}
+        aria-labelledby={"comparison-heading-" + uid}
+      >
+        <div className={styles.comparisonHeader}>
+          <div>
+            <h3 id={"comparison-heading-" + uid}>Compare experiments</h3>
+            <p>See how changing launch conditions changes the outcome.</p>
+          </div>
+          <label className={styles.comparisonToggle}>
+            <input
+              type="checkbox"
+              checked={comparisonEnabled}
+              onChange={(event) => setComparisonEnabled(event.target.checked)}
+            />
+            Show comparison
+          </label>
+        </div>
+
+        {comparisonEnabled && (
+          <>
+            <div className={styles.comparisonControls}>
+              <label className={styles.comparisonControl}>
+                <span>Comparison speed</span>
+                <span className={styles.inputWrap}>
+                  <input
+                    type="number"
+                    min="0"
+                    max="200"
+                    step="0.1"
+                    value={Number.isFinite(comparisonConfig.initial_velocity) ? comparisonConfig.initial_velocity : ""}
+                    onChange={(event) => updateComparisonSetting("initial_velocity", event.target.value)}
+                  />
+                  <span>m/s</span>
+                </span>
+              </label>
+
+              <label className={styles.comparisonControl}>
+                <span>Comparison angle</span>
+                <span className={styles.inputWrap}>
+                  <input
+                    type="number"
+                    min="0"
+                    max="90"
+                    step="1"
+                    value={Number.isFinite(comparisonConfig.angle_degrees) ? comparisonConfig.angle_degrees : ""}
+                    onChange={(event) => updateComparisonSetting("angle_degrees", event.target.value)}
+                  />
+                  <span>deg</span>
+                </span>
+              </label>
+
+              <label className={styles.comparisonControl}>
+                <span>Comparison gravity</span>
+                <span className={styles.inputWrap}>
+                  <input
+                    type="number"
+                    min="0"
+                    max="30"
+                    step="0.01"
+                    value={Number.isFinite(comparisonConfig.gravity) ? comparisonConfig.gravity : ""}
+                    onChange={(event) => updateComparisonSetting("gravity", event.target.value)}
+                  />
+                  <span>m/s?</span>
+                </span>
+              </label>
+            </div>
+
+            {!comparisonMotion.valid && (
+              <div className={styles.error} role="alert">
+                {comparisonMotion.error}
+              </div>
+            )}
+
+            <div className={styles.comparisonTableWrap}>
+              <table className={styles.comparisonTable}>
+                <thead>
+                  <tr>
+                    <th scope="col">Metric</th>
+                    <th scope="col">Current launch</th>
+                    <th scope="col">Comparison</th>
+                    <th scope="col">Difference</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {comparisonRows.map((row) => {
+                    const valid = Number.isFinite(row.primary)
+                      && Number.isFinite(row.comparison);
+                    const difference = valid
+                      ? row.comparison - row.primary
+                      : null;
+
+                    return (
+                      <tr key={row.label}>
+                        <th scope="row">{row.label}</th>
+                        <td>{valid ? format(row.primary) + " " + row.unit : "N/A"}</td>
+                        <td>{valid ? format(row.comparison) + " " + row.unit : "N/A"}</td>
+                        <td>
+                          {valid
+                            ? (difference > 0 ? "+" : "") + difference.toFixed(2) + " " + row.unit
+                            : "N/A"}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            <p className={styles.comparisonNote}>
+              Both launches use the same ideal projectile model.
+              Difference = comparison launch minus current launch.
+            </p>
+          </>
+        )}
+      </section>
 
       <p className={styles.footnote}>
         Assumes constant gravity, no air resistance, and equal launch and landing heights.
