@@ -120,7 +120,17 @@ export default function ExtractedQuestionReview({
       <div className={styles.editor}>
         <div className={styles.editorHeading}>
           <label htmlFor={textareaId}>Extracted question text</label>
-          <span>Edit freely</span>
+          {extractedText && draftText !== extractedText ? (
+            <button
+              className={styles.restoreButton}
+              type="button"
+              onClick={() => setDraftText(extractedText)}
+            >
+              Restore detected text
+            </button>
+          ) : (
+            <span>Edit freely</span>
+          )}
         </div>
         <textarea
           id={textareaId}

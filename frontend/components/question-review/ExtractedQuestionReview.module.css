@@ -191,6 +191,27 @@
   font-weight: 500;
 }
 
+.restoreButton {
+  padding: 0;
+  color: var(--review-accent);
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.restoreButton:hover {
+  text-decoration: underline;
+}
+
+.restoreButton:focus-visible {
+  border-radius: 3px;
+  outline: 2px solid var(--review-accent);
+  outline-offset: 3px;
+}
+
 .editor textarea {
   width: 100%;
   min-height: 148px;
