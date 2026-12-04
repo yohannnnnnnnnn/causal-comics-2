@@ -77,6 +77,12 @@ function Metric({ label, value, unit, accent }) {
 }
 
 /**
+ * @param {{
+ *   config?: {initial_velocity: number, angle_degrees: number, gravity: number},
+ *   onConfigChange?: (nextConfig: {initial_velocity: number, angle_degrees: number, gravity: number}) => void,
+ *   className?: string
+ * }} props
+ *
  * Ideal projectile-motion experiment. Config follows the backend request fields:
  * initial_velocity, angle_degrees, and gravity. Supply config plus
  * onConfigChange for controlled use; otherwise config seeds local state.

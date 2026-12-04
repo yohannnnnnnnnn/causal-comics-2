@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import ProjectileMotionVisualizer from "../../components/projectile-motion/ProjectileMotionVisualizer.jsx";
 
 const API = process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000";
 
@@ -35,14 +36,6 @@ type Lesson = {
   ai_note?: string;
 };
 
-type PhysicsResult = {
-  flight_time: number;
-  time_to_apex: number;
-  maximum_height: number;
-  horizontal_range: number;
-  horizontal_velocity: number;
-  initial_vertical_velocity: number;
-};
 
 const journey = [
   { number: "01", title: "ASK", description: "Get curious", icon: "?" },
@@ -67,11 +60,6 @@ export default function Home() {
   const [predictionRevealed, setPredictionRevealed] = useState(false);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [revealedAnswers, setRevealedAnswers] = useState<number[]>([]);
-  const [velocity, setVelocity] = useState(20);
-  const [angle, setAngle] = useState(45);
-  const [physics, setPhysics] = useState<PhysicsResult | null>(null);
-  const [physicsLoading, setPhysicsLoading] = useState(false);
-  const [physicsError, setPhysicsError] = useState("");
 
   useEffect(() => {
     const storageTimer = window.setTimeout(() => {
@@ -133,35 +121,6 @@ export default function Home() {
 
     localStorage.setItem("cc2-completed", JSON.stringify(updated));
     localStorage.setItem("cc2-xp", String(nextXP));
-  }
-
-  async function runExperiment() {
-    setPhysicsLoading(true);
-    setPhysicsError("");
-    setPhysics(null);
-
-    try {
-      const response = await fetch(`${API}/api/physics/projectile`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          initial_velocity: velocity,
-          angle_degrees: angle,
-          gravity: 9.81,
-        }),
-      });
-
-      if (!response.ok) throw new Error("Physics calculation failed.");
-
-      const data = await response.json();
-      setPhysics(data.results);
-    } catch (error) {
-      setPhysicsError(
-        error instanceof Error ? error.message : "Unable to run experiment."
-      );
-    } finally {
-      setPhysicsLoading(false);
-    }
   }
 
   const level = Math.floor(xp / 100) + 1;
@@ -352,52 +311,13 @@ export default function Home() {
 
               <section className="experiment-section" id="experiment">
                 <div className="section-heading">
-                  <div><div className="eyebrow">LEARNING BY DOING</div><h2>Experiment with motion</h2></div>
-                  <span className="live-badge"><span /> REAL PHYSICS API</span>
-                </div>
-                <div className="experiment-card">
-                  <div className="experiment-controls">
-                    <div className="experiment-intro">
-                      <div className="experiment-icon">?</div>
-                      <h3>Projectile motion lab</h3>
-                      <p>Change the launch conditions and calculate how the projectile moves.</p>
-                    </div>
-                    <label className="slider-label">
-                      <span>Initial velocity <strong>{velocity} m/s</strong></span>
-                      <input type="range" min="0" max="100" value={velocity} onChange={e => setVelocity(Number(e.target.value))} />
-                      <span className="range-ends"><small>0 m/s</small><small>100 m/s</small></span>
-                    </label>
-                    <label className="slider-label">
-                      <span>Launch angle <strong>{angle}°</strong></span>
-                      <input type="range" min="0" max="90" value={angle} onChange={e => setAngle(Number(e.target.value))} />
-                      <span className="range-ends"><small>0°</small><small>90°</small></span>
-                    </label>
-                    <button className="primary-button experiment-button" onClick={() => void runExperiment()} disabled={physicsLoading}>
-                      {physicsLoading ? "Calculating..." : "Run experiment  ?"}
-                    </button>
-                    {physicsError && <p className="physics-error">{physicsError}</p>}
+                  <div>
+                    <div className="eyebrow">LEARNING BY DOING</div>
+                    <h2>Explore the physics</h2>
                   </div>
-                  <div className="experiment-results">
-                    <div className="results-label">CALCULATION RESULTS</div>
-                    {physics ? (
-                      <div className="result-grid">
-                        <div><span>Flight time</span><strong>{physics.flight_time} s</strong></div>
-                        <div><span>Maximum height</span><strong>{physics.maximum_height} m</strong></div>
-                        <div><span>Horizontal range</span><strong>{physics.horizontal_range} m</strong></div>
-                        <div><span>Time to apex</span><strong>{physics.time_to_apex} s</strong></div>
-                        <div><span>Horizontal velocity</span><strong>{physics.horizontal_velocity} m/s</strong></div>
-                        <div><span>Initial vertical velocity</span><strong>{physics.initial_vertical_velocity} m/s</strong></div>
-                      </div>
-                    ) : (
-                      <div className="empty-results">
-                        <div className="empty-orbit">?</div>
-                        <strong>Your experiment awaits</strong>
-                        <p>Adjust the values and run the calculation to see real results from the physics engine.</p>
-                      </div>
-                    )}
-                    <div className="assumption-note">MODEL: IDEAL PROJECTILE · AIR RESISTANCE IGNORED · g = 9.81 m/s²</div>
-                  </div>
+                  <span className="live-badge"><span /> INTERACTIVE SIMULATION</span>
                 </div>
+                <ProjectileMotionVisualizer config={lesson.visualizer} />
               </section>
 
               <section className="challenge-section" id="challenge">
