@@ -406,7 +406,11 @@ export default function Home() {
                     angle_degrees: angle,
                     gravity,
                   }}
-                  onConfigChange={nextConfig => {
+                  onConfigChange={(nextConfig: {
+                    initial_velocity: number;
+                    angle_degrees: number;
+                    gravity: number;
+                  }) => {
                     setVelocity(nextConfig.initial_velocity);
                     setAngle(nextConfig.angle_degrees);
                     setGravity(nextConfig.gravity);
