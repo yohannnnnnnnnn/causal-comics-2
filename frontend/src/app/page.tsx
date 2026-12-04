@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import ProjectileMotionVisualizer from "../../components/projectile-motion/ProjectileMotionVisualizer";
 
 const API = process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000";
 
@@ -69,6 +70,7 @@ export default function Home() {
   const [revealedAnswers, setRevealedAnswers] = useState<number[]>([]);
   const [velocity, setVelocity] = useState(20);
   const [angle, setAngle] = useState(45);
+  const [gravity, setGravity] = useState(9.81);
   const [physics, setPhysics] = useState<PhysicsResult | null>(null);
   const [physicsLoading, setPhysicsLoading] = useState(false);
   const [physicsError, setPhysicsError] = useState("");
@@ -147,7 +149,7 @@ export default function Home() {
         body: JSON.stringify({
           initial_velocity: velocity,
           angle_degrees: angle,
-          gravity: 9.81,
+          gravity,
         }),
       });
 
@@ -364,8 +366,8 @@ export default function Home() {
                     </div>
                     <label className="slider-label">
                       <span>Initial velocity <strong>{velocity} m/s</strong></span>
-                      <input type="range" min="0" max="100" value={velocity} onChange={e => setVelocity(Number(e.target.value))} />
-                      <span className="range-ends"><small>0 m/s</small><small>100 m/s</small></span>
+                      <input type="range" min="0" max="200" value={velocity} onChange={e => setVelocity(Number(e.target.value))} />
+                      <span className="range-ends"><small>0 m/s</small><small>200 m/s</small></span>
                     </label>
                     <label className="slider-label">
                       <span>Launch angle <strong>{angle}°</strong></span>
@@ -395,9 +397,21 @@ export default function Home() {
                         <p>Adjust the values and run the calculation to see real results from the physics engine.</p>
                       </div>
                     )}
-                    <div className="assumption-note">MODEL: IDEAL PROJECTILE · AIR RESISTANCE IGNORED · g = 9.81 m/s²</div>
+                    <div className="assumption-note">MODEL: IDEAL PROJECTILE · AIR RESISTANCE IGNORED · g = {gravity} m/s²</div>
                   </div>
                 </div>
+                <ProjectileMotionVisualizer
+                  config={{
+                    initial_velocity: velocity,
+                    angle_degrees: angle,
+                    gravity,
+                  }}
+                  onConfigChange={nextConfig => {
+                    setVelocity(nextConfig.initial_velocity);
+                    setAngle(nextConfig.angle_degrees);
+                    setGravity(nextConfig.gravity);
+                  }}
+                />
               </section>
 
               <section className="challenge-section" id="challenge">
