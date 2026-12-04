@@ -117,3 +117,10 @@ test("defaults non-finite sample times to the launch state", () => {
   assert.deepEqual(sampleProjectileMotion(results, Infinity), launchState);
   assert.deepEqual(sampleProjectileMotion(results, -Infinity), launchState);
 });
+test("handles invalid axis tick counts safely", () => {
+  assert.deepEqual(getNiceTicks(9.8, 0), [0]);
+  assert.deepEqual(getNiceTicks(9.8, -5), [0]);
+  assert.deepEqual(getNiceTicks(9.8, NaN), [0, 2, 4, 6, 8]);
+  assert.deepEqual(getNiceTicks(9.8, Infinity), [0, 2, 4, 6, 8]);
+  assert.ok(getNiceTicks(9.8, 100).length <= 11);
+});

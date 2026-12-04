@@ -92,7 +92,10 @@ export function sampleProjectileMotion(results, time = 0) {
 
 export function getNiceTicks(maxValue, targetCount = 4) {
   if (!Number.isFinite(maxValue) || maxValue <= 0) return [0];
-  const rawStep = maxValue / Math.max(1, targetCount);
+  const safeTargetCount = Number.isFinite(targetCount)
+    ? Math.max(1, Math.min(10, Math.floor(targetCount)))
+    : 4;
+  const rawStep = maxValue / safeTargetCount;
   const magnitude = 10 ** Math.floor(Math.log10(rawStep));
   const normalized = rawStep / magnitude;
   const multiplier = normalized <= 1 ? 1 : normalized <= 2.5 ? 2 : normalized <= 5 ? 5 : 10;
