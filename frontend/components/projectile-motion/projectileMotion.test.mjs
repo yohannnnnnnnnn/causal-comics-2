@@ -97,3 +97,23 @@ test("safely handles malformed simulation results", () => {
     gravity: 9.81,
   }), empty);
 });
+test("defaults non-finite sample times to the launch state", () => {
+  const results = {
+    flight_time: 2,
+    horizontal_velocity: 10,
+    initial_vertical_velocity: 10,
+    gravity: 9.81,
+  };
+
+  const launchState = {
+    time: 0,
+    x: 0,
+    y: 0,
+    vx: 10,
+    vy: 10,
+  };
+
+  assert.deepEqual(sampleProjectileMotion(results, NaN), launchState);
+  assert.deepEqual(sampleProjectileMotion(results, Infinity), launchState);
+  assert.deepEqual(sampleProjectileMotion(results, -Infinity), launchState);
+});
