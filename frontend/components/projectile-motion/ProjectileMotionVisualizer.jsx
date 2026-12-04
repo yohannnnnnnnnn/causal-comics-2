@@ -8,6 +8,7 @@ import {
   getNiceTicks,
   sampleProjectileMotion,
 } from "./projectileMotion.mjs";
+import ProjectileMotionScene from "./ProjectileMotionScene";
 import styles from "./ProjectileMotionVisualizer.module.css";
 
 const WIDTH = 960;
@@ -469,6 +470,8 @@ export default function ProjectileMotionVisualizer({
           <span className={styles.timeValue}>{format(sample.time)} / {format(flightTime)} s</span>
         </div>
       </div>
+
+      <ProjectileMotionScene config={settings} results={results} sample={sample} />
 
       <div className={styles.lowerGrid}>
         <div className={styles.panel}>
