@@ -76,3 +76,24 @@ test("generates stable axis ticks for normal and degenerate scales", () => {
   assert.deepEqual(getNiceTicks(0.9), [0, 0.2, 0.4, 0.6, 0.8]);
   assert.deepEqual(getNiceTicks(Number.NaN), [0]);
 });
+
+test("safely handles malformed simulation results", () => {
+  const empty = { time: 0, x: 0, y: 0, vx: 0, vy: 0 };
+
+  assert.deepEqual(sampleProjectileMotion(null), empty);
+  assert.deepEqual(sampleProjectileMotion({}), empty);
+
+  assert.deepEqual(sampleProjectileMotion({
+    flight_time: 2,
+    horizontal_velocity: NaN,
+    initial_vertical_velocity: 10,
+    gravity: 9.81,
+  }), empty);
+
+  assert.deepEqual(sampleProjectileMotion({
+    flight_time: -2,
+    horizontal_velocity: 10,
+    initial_vertical_velocity: 10,
+    gravity: 9.81,
+  }), empty);
+});

@@ -53,18 +53,40 @@ export function calculateProjectileMotion(config) {
 }
 
 export function sampleProjectileMotion(results, time = 0) {
-  if (!results) return { time: 0, x: 0, y: 0, vx: 0, vy: 0 };
-  const flightTime = Number.isFinite(results.flight_time) ? results.flight_time : 0;
+  const emptySample = { time: 0, x: 0, y: 0, vx: 0, vy: 0 };
+
+  if (!results || typeof results !== "object") return emptySample;
+
+  const {
+    flight_time: flightTime,
+    horizontal_velocity: horizontalVelocity,
+    initial_vertical_velocity: initialVerticalVelocity,
+    gravity,
+  } = results;
+
+  if (
+    ![flightTime, horizontalVelocity, initialVerticalVelocity, gravity]
+      .every(Number.isFinite) ||
+    flightTime < 0 ||
+    gravity <= 0
+  ) {
+    return emptySample;
+  }
+
   const requestedTime = Number.isFinite(time) ? time : 0;
-  const elapsed = flightTime > 0 ? Math.min(Math.max(requestedTime, 0), flightTime) : 0;
-  const x = results.horizontal_velocity * elapsed;
-  const rawY = results.initial_vertical_velocity * elapsed - 0.5 * results.gravity * elapsed ** 2;
+  const elapsed = flightTime > 0
+    ? Math.min(Math.max(requestedTime, 0), flightTime)
+    : 0;
+
+  const x = horizontalVelocity * elapsed;
+  const rawY = initialVerticalVelocity * elapsed - 0.5 * gravity * elapsed ** 2;
+
   return {
     time: elapsed,
     x: cleanZero(x),
     y: cleanZero(Math.max(0, rawY)),
-    vx: cleanZero(results.horizontal_velocity),
-    vy: cleanZero(results.initial_vertical_velocity - results.gravity * elapsed),
+    vx: cleanZero(horizontalVelocity),
+    vy: cleanZero(initialVerticalVelocity - gravity * elapsed),
   };
 }
 
